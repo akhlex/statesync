@@ -1,0 +1,30 @@
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/persistence/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/synchronization/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/conflicts/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/recovery/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/components/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/features/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/lib/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/stores/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\supabase/migrations/.gitkeep
+*** End Patch
+*** Update File: C:\Users\Akhil Alex\Desktop\statesync\README.md
+@@
+-# StateSync
++# StateSync
++
++StateSync is a cross-device, offline-first productivity workspace. This repository is
++currently in Phase 1: Application Foundation.
++
++## Development
++
++```bash
++npm install
++npm run dev
++npm run typecheck
++npm run lint
++npm run test
++npm run build
++```
++
++Open `http://localhost:3000`.

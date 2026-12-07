@@ -1,0 +1,7 @@
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/capture/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/persistence/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/synchronization/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/conflicts/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/recovery/.gitkeep
+*** Add File: C:\Users\Akhil Alex\Desktop\statesync\src/engine/statesync/index.ts
+export type { SemanticOperation, StateSyncOperationType } from "./types";
