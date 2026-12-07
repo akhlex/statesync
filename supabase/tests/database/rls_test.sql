@@ -109,6 +109,7 @@ select is(
   'member of Workspace A cannot read Workspace B'
 );
 
+savepoint member_project_cross_workspace;
 select throws_ok(
   $$
     insert into public.projects (workspace_id, name)
@@ -121,9 +122,12 @@ select throws_ok(
   'new row violates row-level security policy',
   'member of Workspace A cannot create a project in Workspace B'
 );
+rollback to savepoint member_project_cross_workspace;
+release savepoint member_project_cross_workspace;
 
 set local "request.jwt.claim.sub" = '22222222-2222-4222-8222-222222222222';
 
+savepoint page_cross_project;
 select throws_ok(
   $$
     insert into public.pages (workspace_id, project_id, title)
@@ -137,7 +141,10 @@ select throws_ok(
   'project must belong to the same workspace',
   'page trigger rejects a project from another workspace'
 );
+rollback to savepoint page_cross_project;
+release savepoint page_cross_project;
 
+savepoint task_cross_project;
 select throws_ok(
   $$
     insert into public.tasks (workspace_id, project_id, title)
@@ -151,7 +158,10 @@ select throws_ok(
   'project must belong to the same workspace',
   'task trigger rejects a project from another workspace'
 );
+rollback to savepoint task_cross_project;
+release savepoint task_cross_project;
 
+savepoint task_cross_workspace_assignee;
 select throws_ok(
   $$
     insert into public.tasks (workspace_id, title, assignee_id)
@@ -165,7 +175,10 @@ select throws_ok(
   'assignee must be a member of the workspace',
   'task trigger rejects an assignee outside the workspace'
 );
+rollback to savepoint task_cross_workspace_assignee;
+release savepoint task_cross_workspace_assignee;
 
+savepoint page_self_parent;
 select throws_ok(
   $$
     insert into public.pages (
@@ -185,7 +198,10 @@ select throws_ok(
   'a page cannot be its own parent',
   'page trigger rejects a page as its own parent'
 );
+rollback to savepoint page_self_parent;
+release savepoint page_self_parent;
 
+savepoint page_cross_workspace_parent;
 select throws_ok(
   $$
     insert into public.pages (workspace_id, parent_page_id, title)
@@ -199,7 +215,10 @@ select throws_ok(
   'parent page must belong to the same workspace',
   'page trigger rejects a parent page from another workspace'
 );
+rollback to savepoint page_cross_workspace_parent;
+release savepoint page_cross_workspace_parent;
 
+savepoint circular_hierarchy_attempt;
 select lives_ok(
   $$
     update public.pages
@@ -233,23 +252,30 @@ select is(
   0,
   'indirect circular page hierarchies are rejected'
 );
+rollback to savepoint circular_hierarchy_attempt;
+release savepoint circular_hierarchy_attempt;
 
-select throws_ok(
+select lives_ok(
   $$
-    insert into public.pages (workspace_id, project_id, title)
+    insert into public.pages (
+      id,
+      workspace_id,
+      project_id,
+      title
+    )
     values (
+      '40404040-4040-4040-8040-404040404040',
       '30303030-3030-4030-8030-303030303030',
-      '33333333-3333-4333-8333-333333333333',
-      'Cross-workspace project page'
+      '32323232-3232-4232-8232-323232323232',
+      'Same-workspace project page'
     )
   $$,
-  'P0001',
-  'project must belong to the same workspace',
-  'page trigger rejects a project from a different workspace'
+  'page can reference a project from the same workspace'
 );
 
 set local "request.jwt.claim.sub" = '24242424-2424-4242-8242-242424242424';
 
+savepoint member_project_delete;
 delete from public.projects
 where id = '32323232-3232-4232-8232-323232323232';
 
@@ -262,7 +288,10 @@ select is(
   1,
   'regular member cannot delete projects'
 );
+rollback to savepoint member_project_delete;
+release savepoint member_project_delete;
 
+savepoint member_page_delete;
 delete from public.pages
 where id = '34343434-3434-4343-8333-343434343434';
 
@@ -275,7 +304,10 @@ select is(
   1,
   'regular member cannot delete pages'
 );
+rollback to savepoint member_page_delete;
+release savepoint member_page_delete;
 
+savepoint member_task_delete;
 delete from public.tasks
 where id = '37373737-3737-4373-8373-373737373737';
 
@@ -288,6 +320,8 @@ select is(
   1,
   'regular member cannot delete tasks'
 );
+rollback to savepoint member_task_delete;
+release savepoint member_task_delete;
 
 update public.projects
 set name = 'Member Updated Project'
@@ -333,10 +367,12 @@ select is(
 
 set local "request.jwt.claim.sub" = '26262626-2626-4262-8262-262626262626';
 
+savepoint outsider_project_update;
 update public.projects
 set name = 'Outsider Updated Project'
 where id = '32323232-3232-4232-8232-323232323232';
 
+savepoint outsider_task_delete;
 delete from public.tasks
 where id = '37373737-3737-4373-8373-373737373737';
 
@@ -360,9 +396,14 @@ select is(
   1,
   'outsider cannot delete workspace task content'
 );
+rollback to savepoint outsider_task_delete;
+release savepoint outsider_task_delete;
+rollback to savepoint outsider_project_update;
+release savepoint outsider_project_update;
 
 set local "request.jwt.claim.sub" = '24242424-2424-4242-8242-242424242424';
 
+savepoint regular_member_grant;
 select throws_ok(
   $$
     insert into public.workspace_members (workspace_id, user_id, role)
@@ -376,9 +417,12 @@ select throws_ok(
   'new row violates row-level security policy',
   'regular member cannot add another workspace member'
 );
+rollback to savepoint regular_member_grant;
+release savepoint regular_member_grant;
 
 set local "request.jwt.claim.sub" = '23232323-2323-4232-8232-232323232323';
 
+savepoint admin_grant_admin;
 select throws_ok(
   $$
     insert into public.workspace_members (workspace_id, user_id, role)
@@ -392,7 +436,10 @@ select throws_ok(
   'new row violates row-level security policy',
   'administrator cannot grant another user the admin role'
 );
+rollback to savepoint admin_grant_admin;
+release savepoint admin_grant_admin;
 
+savepoint admin_promote_member;
 select throws_ok(
   $$
     update public.workspace_members
@@ -404,7 +451,10 @@ select throws_ok(
   'new row violates row-level security policy',
   'administrator cannot promote an existing member to admin'
 );
+rollback to savepoint admin_promote_member;
+release savepoint admin_promote_member;
 
+savepoint admin_remove_owner;
 delete from public.workspace_members
 where workspace_id = '30303030-3030-4030-8030-303030303030'
   and user_id = '22222222-2222-4222-8222-222222222222';
@@ -420,7 +470,10 @@ select is(
   1,
   'administrator cannot remove the workspace owner'
 );
+rollback to savepoint admin_remove_owner;
+release savepoint admin_remove_owner;
 
+savepoint admin_owner_transfer;
 update public.workspaces
 set owner_id = '23232323-2323-4232-8232-232323232323'
 where id = '30303030-3030-4030-8030-303030303030';
@@ -435,6 +488,8 @@ select is(
   1,
   'administrator cannot change workspace ownership'
 );
+rollback to savepoint admin_owner_transfer;
+release savepoint admin_owner_transfer;
 
 set local "request.jwt.claim.sub" = '22222222-2222-4222-8222-222222222222';
 
@@ -478,6 +533,7 @@ select is(
 
 set local "request.jwt.claim.sub" = '26262626-2626-4262-8262-262626262626';
 
+savepoint outsider_task_insert;
 select throws_ok(
   $$
     insert into public.tasks (
@@ -495,6 +551,8 @@ select throws_ok(
   'new row violates row-level security policy',
   'outsider cannot create a task in an existing workspace'
 );
+rollback to savepoint outsider_task_insert;
+release savepoint outsider_task_insert;
 
 select * from finish();
 rollback;

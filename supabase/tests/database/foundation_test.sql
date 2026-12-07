@@ -37,9 +37,16 @@ values (
   'Foundation Workspace'
 );
 
-select lives_ok(
-  $$ select 1 $$,
-  'test setup completed'
+select is(
+  (
+    select count(*)::integer
+    from public.workspace_members
+    where workspace_id = '13131313-1313-4313-8313-131313131313'
+      and user_id = '11111111-1111-4111-8111-111111111111'
+      and role = 'owner'
+  ),
+  1,
+  'creating a workspace creates exactly one owner membership'
 );
 
 select is(

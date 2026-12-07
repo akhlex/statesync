@@ -12,7 +12,6 @@ export type Database = {
       profiles: {
         Row: {
           id: string;
-          user_id: string;
           display_name: string | null;
           avatar_url: string | null;
           created_at: string;
@@ -20,7 +19,6 @@ export type Database = {
         };
         Insert: {
           id: string;
-          user_id: string;
           display_name?: string | null;
           avatar_url?: string | null;
           created_at?: string;
@@ -28,13 +26,20 @@ export type Database = {
         };
         Update: {
           id?: string;
-          user_id?: string;
           display_name?: string | null;
           avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "profiles_id_fkey",
+            columns: ["id"],
+            isOneToOne: true,
+            referencedRelation: "users",
+            referencedColumns: ["id"],
+          },
+        ];
       };
       workspaces: {
         Row: {
@@ -61,7 +66,15 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "workspaces_owner_id_fkey",
+            columns: ["owner_id"],
+            isOneToOne: false,
+            referencedRelation: "users",
+            referencedColumns: ["id"],
+          },
+        ];
       };
       workspace_members: {
         Row: {
@@ -88,7 +101,22 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "workspace_members_workspace_id_fkey",
+            columns: ["workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "workspaces",
+            referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "workspace_members_user_id_fkey",
+            columns: ["user_id"],
+            isOneToOne: false,
+            referencedRelation: "users",
+            referencedColumns: ["id"],
+          },
+        ];
       };
       projects: {
         Row: {
@@ -118,7 +146,15 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "projects_workspace_id_fkey",
+            columns: ["workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "workspaces",
+            referencedColumns: ["id"],
+          },
+        ];
       };
       pages: {
         Row: {
@@ -151,7 +187,29 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "pages_workspace_id_fkey",
+            columns: ["workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "workspaces",
+            referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "pages_project_workspace_fkey",
+            columns: ["project_id", "workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "projects",
+            referencedColumns: ["id", "workspace_id"],
+          },
+          {
+            foreignKeyName: "pages_parent_workspace_fkey",
+            columns: ["parent_page_id", "workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "pages",
+            referencedColumns: ["id", "workspace_id"],
+          },
+        ];
       };
       tasks: {
         Row: {
@@ -193,11 +251,37 @@ export type Database = {
           created_at?: string;
           updated_at?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: "tasks_workspace_id_fkey",
+            columns: ["workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "workspaces",
+            referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "tasks_project_workspace_fkey",
+            columns: ["project_id", "workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "projects",
+            referencedColumns: ["id", "workspace_id"],
+          },
+          {
+            foreignKeyName: "tasks_assignee_id_fkey",
+            columns: ["assignee_id"],
+            isOneToOne: false,
+            referencedRelation: "profiles",
+            referencedColumns: ["id"],
+          },
+        ];
       };
     };
     Views: Record<never, never>;
     Functions: {
+      transfer_workspace_owner: {
+        Args: { p_workspace_id: string; p_new_owner_id: string };
+        Returns: undefined;
+      };
       is_workspace_member: {
         Args: { p_workspace_id: string };
         Returns: boolean;
