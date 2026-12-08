@@ -1,7 +1,10 @@
 # StateSync
 
-StateSync is a cross-device, offline-first productivity workspace. This repository is
-currently in Phase 1: Application Foundation.
+StateSync is a cross-device, offline-first productivity workspace. The current MVP
+includes Supabase email authentication and a workspace UI for projects, nested pages,
+document editing, and tasks. StateSync captures working context in IndexedDB, queues
+offline snapshots, and syncs append-only snapshots through Supabase with polling and
+basic conflict choices. It does not implement CRDTs or operation-level merging.
 
 ## Development
 
@@ -15,6 +18,23 @@ npm run build
 ```
 
 Open `http://localhost:3000`.
+
+## Supabase setup for the MVP
+
+Configure `NEXT_PUBLIC_SUPABASE_URL` and
+`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` in `.env.local`. Set the Supabase Auth
+site URL to the application origin and allow `/auth/callback` as a redirect URL.
+
+Apply the database migrations in order before using workspace features:
+
+1. `supabase/migrations/202612070001_foundation.sql`
+2. `supabase/migrations/202612070002_security_hardening.sql`
+3. `supabase/migrations/202612080001_page_content.sql`
+4. `supabase/migrations/202612080002_statesync_snapshots.sql`
+
+The page-content migration adds the `pages.content` column used by the document
+editor. The final migration adds append-only remote snapshots and member-scoped RLS.
+These migrations have not been applied to the hosted database as part of this work.
 
 ## Supabase local development
 

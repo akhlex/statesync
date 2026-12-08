@@ -163,6 +163,7 @@ export type Database = {
           project_id: string | null;
           parent_page_id: string | null;
           title: string;
+          content: string;
           position: number;
           created_at: string;
           updated_at: string;
@@ -173,6 +174,7 @@ export type Database = {
           project_id?: string | null;
           parent_page_id?: string | null;
           title: string;
+          content?: string;
           position?: number;
           created_at?: string;
           updated_at?: string;
@@ -183,6 +185,7 @@ export type Database = {
           project_id?: string | null;
           parent_page_id?: string | null;
           title?: string;
+          content?: string;
           position?: number;
           created_at?: string;
           updated_at?: string;
@@ -272,6 +275,65 @@ export type Database = {
             isOneToOne: false,
             referencedRelation: "profiles",
             referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "tasks_assignee_workspace_fkey",
+            columns: ["workspace_id", "assignee_id"],
+            isOneToOne: false,
+            referencedRelation: "workspace_members",
+            referencedColumns: ["workspace_id", "user_id"],
+          },
+        ];
+      };
+      statesync_snapshots: {
+        Row: {
+          id: string;
+          workspace_id: string;
+          user_id: string;
+          device_id: string;
+          state: Json;
+          based_on_snapshot_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          id?: string;
+          workspace_id: string;
+          user_id: string;
+          device_id: string;
+          state: Json;
+          based_on_snapshot_id?: string | null;
+          created_at?: string;
+        };
+        Update: {
+          id?: string;
+          workspace_id?: string;
+          user_id?: string;
+          device_id?: string;
+          state?: Json;
+          based_on_snapshot_id?: string | null;
+          created_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "statesync_snapshots_workspace_id_fkey",
+            columns: ["workspace_id"],
+            isOneToOne: false,
+            referencedRelation: "workspaces",
+            referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "statesync_snapshots_user_id_fkey",
+            columns: ["user_id"],
+            isOneToOne: false,
+            referencedRelation: "users",
+            referencedColumns: ["id"],
+          },
+          {
+            foreignKeyName: "statesync_snapshots_based_on_same_owner_fkey",
+            columns: ["based_on_snapshot_id", "workspace_id", "user_id"],
+            isOneToOne: false,
+            referencedRelation: "statesync_snapshots",
+            referencedColumns: ["id", "workspace_id", "user_id"],
           },
         ];
       };

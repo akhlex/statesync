@@ -3,11 +3,19 @@ import type { DeviceMetadata, PersistentDeviceIdentity } from "./device";
 const STORAGE_KEY = "statesync.device.identity";
 
 function createId(): string {
-  if (typeof crypto !== "undefined" && "randomUUID" in crypto) {
-    return crypto.randomUUID();
+  if (typeof crypto !== "undefined") {
+    if (typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+
+    const bytes = crypto.getRandomValues(new Uint8Array(16));
+    const suffix = Array.from(bytes, (byte) =>
+      byte.toString(16).padStart(2, "0"),
+    ).join("");
+    return `device-${suffix}`;
   }
 
-  return `device-${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return `device-${Math.random().toString(36).slice(2)}`;
 }
 
 export class LocalStorageDeviceIdentity implements PersistentDeviceIdentity {

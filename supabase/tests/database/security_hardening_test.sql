@@ -2,7 +2,7 @@ begin;
 
 create extension if not exists pgtap;
 
-select plan(23);
+select plan(29);
 
 insert into auth.users (id, email)
 values
@@ -209,8 +209,8 @@ select throws_ok(
       '58585858-5858-4858-8858-585858585858'
     )
   $$,
-  'P0001',
-  'assignee must be a member of the workspace',
+  '23503',
+  null,
   'task assignment rejects a user outside the workspace'
 );
 
@@ -228,6 +228,11 @@ select lives_ok(
     )
   $$,
   'current owner can transfer ownership to an existing member'
+);
+
+select lives_ok(
+  $$ set constraints all immediate $$,
+  'deferred owner consistency constraints accept the final ownership state'
 );
 
 select is(
@@ -392,6 +397,66 @@ select throws_ok(
 
 rollback to savepoint duplicate_owner_membership;
 release savepoint duplicate_owner_membership;
+
+set local role postgres;
+
+savepoint workspace_cascade_delete;
+
+delete from public.workspaces
+where id = '53535353-5353-4353-8353-535353535353';
+
+select is(
+  (
+    select count(*)::integer
+    from public.workspaces
+    where id = '53535353-5353-4353-8353-535353535353'
+  ),
+  0,
+  'workspace deletion removes the workspace'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.projects
+    where workspace_id = '53535353-5353-4353-8353-535353535353'
+  ),
+  0,
+  'workspace deletion removes dependent projects'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.pages
+    where workspace_id = '53535353-5353-4353-8353-535353535353'
+  ),
+  0,
+  'workspace deletion removes dependent pages'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.tasks
+    where workspace_id = '53535353-5353-4353-8353-535353535353'
+  ),
+  0,
+  'workspace deletion removes dependent tasks, including assigned tasks'
+);
+
+select is(
+  (
+    select count(*)::integer
+    from public.workspace_members
+    where workspace_id = '53535353-5353-4353-8353-535353535353'
+  ),
+  0,
+  'workspace deletion removes dependent workspace memberships'
+);
+
+rollback to savepoint workspace_cascade_delete;
+release savepoint workspace_cascade_delete;
 
 select * from finish();
 rollback;

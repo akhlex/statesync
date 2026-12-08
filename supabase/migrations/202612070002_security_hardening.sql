@@ -172,11 +172,6 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform 1
-  from public.workspaces w
-  where w.id = new.workspace_id
-  for update;
-
   if new.project_id is not null and not exists (
     select 1
     from public.projects p
@@ -263,11 +258,6 @@ security definer
 set search_path = ''
 as $$
 begin
-  perform 1
-  from public.workspaces w
-  where w.id = new.workspace_id
-  for update;
-
   if new.project_id is not null and not exists (
     select 1
     from public.projects p
@@ -512,4 +502,7 @@ alter table public.tasks
   add constraint tasks_assignee_workspace_fkey
   foreign key (workspace_id, assignee_id)
   references public.workspace_members(workspace_id, user_id)
-  on delete restrict;
+  on delete no action;
+
+create index if not exists tasks_workspace_assignee_index
+  on public.tasks(workspace_id, assignee_id);
