@@ -1,5 +1,14 @@
 "use client";
 
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CloudUpload,
+  LoaderCircle,
+  WifiOff,
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import type {
   StateSyncConflict,
   StateSyncStatus,
@@ -37,55 +46,61 @@ export function StateSyncStatusBar({
   onRestoreRemote,
 }: StateSyncStatusProps) {
   const label = !online && status !== "conflict" ? "Offline" : STATUS_LABELS[status];
+  const Icon =
+    status === "synced"
+      ? CheckCircle2
+      : status === "offline" || !online
+        ? WifiOff
+        : status === "conflict" || status === "error"
+          ? AlertTriangle
+          : status === "pending"
+            ? CloudUpload
+            : LoaderCircle;
 
   return (
-    <div className="flex flex-wrap items-center justify-end gap-2 text-xs">
-      <span
-        className={`rounded-full px-2.5 py-1 ${
+    <div className="flex min-w-0 flex-wrap items-center justify-end gap-2">
+      <Badge
+        variant="outline"
+        className={`gap-1.5 px-2.5 py-1 font-medium ${
           status === "conflict" || status === "error"
-            ? "bg-amber-100 text-amber-800"
+            ? "border-amber-500/25 bg-amber-500/10 text-amber-700 dark:text-amber-300"
             : !online
-              ? "bg-slate-100 text-slate-700"
+              ? "border-muted-foreground/20 bg-muted text-muted-foreground"
               : status === "synced"
-                ? "bg-emerald-100 text-emerald-800"
-                : "bg-blue-50 text-blue-800"
+                ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300"
+                : "border-primary/15 bg-primary/5 text-muted-foreground"
         }`}
         aria-live="polite"
+        aria-label={label}
+        title={status === "error" ? error : undefined}
       >
-        {label}
-      </span>
+        <Icon className={`size-3.5 ${status === "saving" || status === "initializing" ? "animate-spin" : ""}`} />
+        <span className="hidden sm:inline">{label}</span>
+      </Badge>
       {remoteAvailable && !conflict && (
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="sm"
           onClick={onRestoreLatest}
-          className="rounded-md border border-black/10 bg-white px-2.5 py-1 font-medium hover:bg-black/5"
+          className="h-7 text-xs"
         >
-          Restore latest remote
-        </button>
+          <CloudUpload />
+          Restore
+        </Button>
       )}
       {conflict && (
-        <div className="flex items-center gap-1.5 rounded-lg border border-amber-200 bg-amber-50 p-1">
-          <span className="px-1 text-amber-900">Another device has a newer snapshot.</span>
-          <button
-            type="button"
-            onClick={onKeepLocal}
-            className="rounded-md bg-white px-2 py-1 font-medium text-amber-950 hover:bg-amber-100"
-          >
-            Keep local version
-          </button>
-          <button
-            type="button"
-            onClick={onRestoreRemote}
-            className="rounded-md bg-amber-800 px-2 py-1 font-medium text-white hover:bg-amber-900"
-          >
-            Restore remote version
-          </button>
+        <div className="flex flex-wrap items-center gap-1.5 rounded-lg border border-amber-500/20 bg-amber-500/5 p-1">
+          <span className="px-2 text-xs text-amber-800 dark:text-amber-200">
+            Another device has a newer snapshot.
+          </span>
+          <Button type="button" variant="outline" size="sm" onClick={onKeepLocal} className="h-7 text-xs">
+            Keep local
+          </Button>
+          <Button type="button" variant="secondary" size="sm" onClick={onRestoreRemote} className="h-7 text-xs">
+            Restore remote
+          </Button>
         </div>
-      )}
-      {error && status === "error" && (
-        <span className="max-w-56 truncate text-red-700" title={error}>
-          {error}
-        </span>
       )}
     </div>
   );

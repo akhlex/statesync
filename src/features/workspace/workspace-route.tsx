@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { io } from "next/cache";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { WorkspaceApp } from "@/features/workspace/workspace-app";
 
@@ -13,6 +14,7 @@ interface WorkspaceRouteProps {
 }
 
 export async function WorkspaceRoute({ params }: WorkspaceRouteProps) {
+  await io();
   const resolvedParams = params ? await params : {};
   const supabase = await createSupabaseServerClient();
   const {
